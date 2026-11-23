@@ -1,0 +1,128 @@
+@use '../../styles/variables' as *;
+
+.footer {
+  background-color: $color-primary;
+  color: $color-text-light;
+  padding: 50px 0 20px;
+  margin-top: 60px;
+
+  &__main {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    margin-bottom: 40px;
+    text-align: left;
+  }
+
+  &__title {
+    font-size: 1.2rem;
+    margin-bottom: 15px;
+    color: $color-white;
+  }
+
+  &__text, &__contacts li {
+    font-size: 0.95rem;
+    opacity: 0.85;
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+
+  &__contacts {
+    a {
+      transition: opacity $transition-speed;
+      &:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__socials {
+    display: flex;
+    // flex-direction: column;
+    gap: 50px;
+
+    a {
+      font-size: 0.95rem;
+      opacity: 0.85;
+      transition: opacity $transition-speed;
+      
+      &:hover {
+        opacity: 1;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 20px;
+    text-align: center;
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+
+  @media (max-width: $bp-tablet) {
+    &__main {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      text-align: center;
+    }
+    
+    &__socials {
+    display: flex;
+    flex-direction: row; /* Змінено з column на row */
+    gap: 15px;
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      background-color: rgba(255, 255, 255, 0.1); /* Легкий фон для кнопок */
+      border-radius: 50%;
+      color: $color-white;
+      transition: all $transition-speed;
+      
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.25);
+        transform: translateY(-3px); /* Анімація підняття при наведенні */
+      }
+
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+    }
+  }
+
+  /* Для мобільної версії */
+  @media (max-width: $bp-tablet) {
+    &__socials {
+      justify-content: center;
+    }
+  }
+  }
+}
+.footer__feedback-item {
+  margin-top: 15px;
+}
+
+.btn-feedback {
+  display: inline-block;
+  padding: 8px 16px;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: $color-white;
+  border: 1px dashed rgba(255, 255, 255, 0.4);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: $color-white;
+    color: $color-white;
+  }
+}

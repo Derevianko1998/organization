@@ -1,0 +1,21 @@
+@use '../../styles/variables' as *;
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: $color-primary;
+
+  &__image {
+    width: 48px;
+    height: auto;
+  }
+
+  &__text {
+    font-family: $font-serif;
+    font-weight: 700;
+    font-size: 1.2rem;
+    line-height: 1.1;
+    color: $color-accent;
+  }
+}

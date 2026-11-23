@@ -1,0 +1,115 @@
+.photo-carousel-container {
+  width: 100%;
+  overflow: hidden;
+  padding: 20px 0;
+}
+
+.photo-carousel {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+
+  &__inner {
+    display: flex;
+    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    width: 100%;
+    /* Розрахунок зсуву для десктопу з використанням CSS-змінної з React */
+    transform: translateX(calc(15% - var(--current-index) * 70%));
+  }
+
+  &__slide {
+    flex: 0 0 70%;
+    height: 480px;
+    padding: 0 15px;
+    box-sizing: border-box;
+    transition: all 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    
+    filter: blur(5px) grayscale(20%);
+    opacity: 0.5;
+    transform: scale(0.9);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    &.active {
+      filter: blur(0) grayscale(0%);
+      opacity: 1;
+      transform: scale(1);
+      
+      img {
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+      }
+    }
+  }
+
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(26, 47, 28, 0.6);
+    color: white;
+    border: none;
+    cursor: pointer;
+    padding: 14px 20px;
+    font-size: 22px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    z-index: 10;
+
+    &:hover {
+      background-color: rgba(26, 47, 28, 0.9);
+      transform: translateY(-50%) scale(1.1);
+    }
+
+    &.prev { left: 18%; }
+    &.next { right: 18%; }
+  }
+
+  .carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 25px;
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #cbd5e1;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &.active {
+        background-color: #1a2f1c;
+        transform: scale(1.2);
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    &__slide {
+      flex: 0 0 85%;
+      height: 300px;
+      padding: 0 8px;
+    }
+
+    /* Розрахунок зсуву спеціально для мобільних пристроїв */
+    &__inner {
+      transform: translateX(calc(7.5% - var(--current-index) * 85%));
+    }
+
+    .carousel-btn {
+      padding: 10px 14px;
+      font-size: 16px;
+      
+      &.prev { left: 10%; }
+      &.next { right: 10%; }
+    }
+  }
+}

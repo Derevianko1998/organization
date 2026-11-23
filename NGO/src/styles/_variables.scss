@@ -1,0 +1,18 @@
+// Палітра
+$color-primary: #6E7B71;    
+$color-accent: #111e12;     
+$color-light-bg: #f8fafc;   
+$color-white: #ffffff;
+$color-text-dark: #1e293b;
+$color-text-light: #ffffff;
+$color-card-border: #e2e8f0;
+
+// Шрифти
+$font-serif: 'Playfair Display', serif;      
+$font-sans-serif: 'Inter', system-ui, sans-serif; 
+
+// Розміри та точки зупину (Breakpoints)
+$container-width: 1200px;
+$transition-speed: 0.3s;
+$bp-tablet: 768px;
+$bp-mobile: 480px;

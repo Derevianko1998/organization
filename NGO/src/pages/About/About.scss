@@ -1,0 +1,123 @@
+@use '../../styles/variables' as *;
+
+.about-page {
+  padding: 60px 0 100px;
+  background-color: #f1f5f9; /* ВИПРАВЛЕНО: замінено $color-bg */
+}
+
+.about-content {
+  max-width: 800px;
+  margin: 0 auto;
+  background-color: $color-white; /* Ця змінна у вас працює */
+  padding: 50px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0; /* ВИПРАВЛЕНО: замінено $color-card-border */
+
+  &__section {
+    margin-bottom: 40px;
+
+    h2 {
+      color: $color-primary; /* Ця змінна у вас працює */
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      border-bottom: 2px solid $color-accent; /* Ця змінна у вас працює */
+      display: inline-block;
+      padding-bottom: 5px;
+    }
+
+    p {
+      font-size: 1.1rem;
+      line-height: 1.7;
+      margin-bottom: 15px;
+      color: #333333; /* ВИПРАВЛЕНО: замінено $color-text */
+    }
+
+    ul {
+      list-style-type: none;
+      padding: 0;
+      
+      li {
+        font-size: 1.1rem;
+        line-height: 1.7;
+        margin-bottom: 10px;
+        padding-left: 25px;
+        position: relative;
+
+        &::before {
+          content: '•';
+          color: $color-accent;
+          font-size: 1.5rem;
+          position: absolute;
+          left: 0;
+          top: -2px;
+        }
+      }
+    }
+  }
+
+  /* СТИЛІ БЛОКУ З КНОПКАМИ */
+  .about-cta {
+    margin-top: 50px;
+    padding-top: 40px;
+    border-top: 1px solid #e2e8f0; /* ВИПРАВЛЕНО: замінено $color-card-border */
+    text-align: center;
+
+    h2 {
+      color: $color-primary;
+      margin-bottom: 15px;
+      font-size: 1.8rem;
+    }
+
+    p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin-bottom: 30px;
+      color: #333333; /* ВИПРАВЛЕНО: замінено $color-text */
+    }
+
+    .about-actions {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-action-dark {
+      display: inline-block;
+      padding: 14px 28px;
+      background-color: $color-primary;
+      color: $color-white;
+      border: 2px solid $color-primary;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      text-align: center;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        background-color: transparent;
+        color: $color-primary;
+      }
+    }
+  }
+
+  @media (max-width: $bp-tablet) {
+    padding: 30px;
+
+    &__section h2, .about-cta h2 { font-size: 1.5rem; }
+    
+    .about-cta {
+      .about-actions {
+        flex-direction: column;
+        gap: 15px;
+      }
+      .btn-action-dark {
+        width: 100%;
+      }
+    }
+  }
+  
+  @media (max-width: $bp-mobile) {
+    padding: 20px;
+  }
+}

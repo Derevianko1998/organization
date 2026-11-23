@@ -1,0 +1,26 @@
+@use 'variables' as *;
+@use 'reset';
+
+// Імпорт Serif шрифту з Google Fonts
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap');
+// Імпорт Sans-serif шрифту (зазвичай Vite вже має Inter, але для певності)
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+body {
+  font-family: $font-sans-serif;
+  background-color: $color-light-bg;
+  color: $color-text-dark;
+  line-height: 1.5;
+}
+
+h1, h2, h3, h4 {
+  font-family: $font-serif;
+  font-weight: 700;
+  color: $color-accent; // Або $color-primary
+}
+
+.container {
+  max-width: $container-width;
+  margin: 0 auto;
+  padding: 0 20px;
+}

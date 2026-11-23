@@ -1,0 +1,58 @@
+@use '../../styles/variables' as *;
+
+.news-card {
+  background-color: $color-white;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid $color-card-border;
+  transition: box-shadow $transition-speed, transform $transition-speed;
+
+  &:hover {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    transform: translateY(-5px);
+  }
+
+  &__image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+  }
+
+  &__content {
+    padding: 20px;
+  }
+
+  &__date {
+    font-size: 0.85rem;
+    color: $color-primary;
+    font-weight: 500;
+    margin-bottom: 5px;
+    display: block;
+  }
+
+  &__title {
+    color: $color-accent;
+    margin-bottom: 10px;
+    font-size: 1.25rem;
+    line-height: 1.3;
+  }
+
+  &__summary {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;  
+    overflow: hidden;
+  }
+
+  &__more {
+    font-weight: 600;
+    color: $color-primary;
+    font-size: 0.95rem;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
