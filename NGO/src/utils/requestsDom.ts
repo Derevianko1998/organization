@@ -68,6 +68,11 @@ export function renderRequests(
       desc.classList.add('request-card__desc');
       desc.textContent = item.description;
 
+      const meta = document.createElement('p');
+      meta.classList.add('request-card__meta');
+      const phonePart = item.contactPhone ? ` • Тел: ${item.contactPhone}` : '';
+      meta.textContent = `Потрібно залучити осіб: ${item.volunteersNeeded}${phonePart}`;
+
       const footer = document.createElement('div');
       footer.classList.add('request-card__footer');
 
@@ -75,8 +80,14 @@ export function renderRequests(
       dateEl.classList.add('request-card__date');
       dateEl.textContent = `Додано: ${item.date}`;
 
-      footer.append(dateEl);
-      card.append(topRow, title, desc, footer);
+      const toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.classList.add('request-card__status-btn');
+      toggleBtn.dataset.action = 'toggle-status';
+      toggleBtn.textContent = item.status === 'done' ? 'Повернути в роботу' : 'Позначити виконаним';
+
+      footer.append(dateEl, toggleBtn);
+      card.append(topRow, title, desc, meta, footer);
       listContainer.append(card);
     });
   }
@@ -87,7 +98,7 @@ export function renderRequests(
   const urgentCount = requests.filter((r) => r.status === 'open' && r.priority === 'urgent').length;
 
   if (totalSummaryEl) {
-    totalSummaryEl.textContent = `Усього запитів у списку: ${renderedCards.length} (активних: ${activeCount})`;
+    totalSummaryEl.textContent = `Показано запитів: ${renderedCards.length} (активних: ${activeCount})`;
   }
   if (urgentSummaryEl) {
     urgentSummaryEl.textContent = `Термінових: ${urgentCount}`;

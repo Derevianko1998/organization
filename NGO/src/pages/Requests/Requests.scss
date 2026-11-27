@@ -3,26 +3,199 @@
 .requests-page {
   padding: 50px 0 90px;
 
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
   &__subtitle {
     max-width: 720px;
     color: #475569;
     font-size: 1.05rem;
     margin-top: 10px;
-    margin-bottom: 28px;
+    margin-bottom: 0;
   }
+}
+
+.btn-toggle-form {
+  padding: 10px 18px;
+  background-color: $color-white;
+  color: $color-accent;
+  border: 1px solid $color-card-border;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background-color: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+}
+
+.request-form-panel {
+  background-color: $color-white;
+  border: 1px solid $color-card-border;
+  border-radius: 12px;
+  padding: 26px 28px;
+  margin-bottom: 28px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+
+  &.is-collapsed {
+    display: none;
+  }
+
+  &__title {
+    margin: 0 0 18px;
+    font-size: 1.35rem;
+    color: $color-accent;
+  }
+}
+
+.request-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: $color-text-dark;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: $color-text-dark;
+      background-color: #ffffff;
+      transition: border-color 0.2s ease;
+
+      &:focus {
+        outline: none;
+        border-color: $color-primary;
+      }
+    }
+
+    textarea {
+      resize: vertical;
+    }
+  }
+
+  &__label-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &__counter {
+    font-size: 0.82rem;
+    color: #64748b;
+
+    &.near-limit {
+      color: #b91c1c;
+      font-weight: 600;
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  &__checkbox {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: $color-text-dark;
+    cursor: pointer;
+
+    input {
+      width: 17px;
+      height: 17px;
+      accent-color: $color-accent;
+      cursor: pointer;
+    }
+  }
+
+  &__submit {
+    padding: 11px 24px;
+    background-color: $color-primary;
+    color: $color-white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: $color-accent;
+    }
+  }
+
+  &__feedback {
+    margin: 0;
+    font-size: 0.9rem;
+    min-height: 1.2em;
+
+    &.is-success {
+      color: #166534;
+      font-weight: 500;
+    }
+
+    &.is-error {
+      color: #b91c1c;
+      font-weight: 500;
+    }
+  }
+}
+
+.requests-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  background-color: $color-white;
+  border: 1px solid $color-card-border;
+  border-radius: 10px;
+  padding: 16px 22px;
+  margin-bottom: 26px;
 }
 
 .requests-summary {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 14px;
   align-items: center;
-  justify-content: space-between;
-  background-color: $color-white;
-  border: 1px solid $color-card-border;
-  border-radius: 10px;
-  padding: 16px 22px;
-  margin-bottom: 28px;
 
   &__item {
     margin: 0;
@@ -38,7 +211,51 @@
     border: 1px solid #fecaca;
     padding: 4px 12px;
     border-radius: 999px;
+    font-size: 0.9rem;
+  }
+}
+
+.requests-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+
+  &__select {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    label {
+      font-size: 0.9rem;
+      color: #475569;
+      font-weight: 500;
+    }
+
+    select {
+      padding: 7px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background-color: #ffffff;
+      color: $color-text-dark;
+    }
+  }
+
+  &__check {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     font-size: 0.92rem;
+    color: $color-text-dark;
+    cursor: pointer;
+
+    input {
+      width: 16px;
+      height: 16px;
+      accent-color: $color-primary;
+      cursor: pointer;
+    }
   }
 }
 
@@ -130,7 +347,7 @@
 
   &__title {
     margin: 0;
-    font-size: 1.18rem;
+    font-size: 1.16rem;
     line-height: 1.4;
     color: $color-accent;
   }
@@ -138,22 +355,59 @@
   &__desc {
     margin: 0;
     color: #475569;
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     line-height: 1.55;
     flex: 1;
+  }
+
+  &__meta {
+    margin: 0;
+    font-size: 0.86rem;
+    color: #334155;
+    font-weight: 500;
   }
 
   &__footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
     padding-top: 10px;
     border-top: 1px solid #f1f5f9;
   }
 
   &__date {
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     color: #94a3b8;
+  }
+
+  &__status-btn {
+    padding: 5px 11px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: $color-accent;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+
+    &:hover {
+      background-color: #e2e8f0;
+      border-color: #94a3b8;
+    }
+  }
+}
+
+@media (max-width: $bp-tablet) {
+  .request-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .requests-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 
@@ -162,8 +416,7 @@
     padding: 35px 0 60px;
   }
 
-  .requests-summary {
-    flex-direction: column;
-    align-items: flex-start;
+  .request-form-panel {
+    padding: 20px 18px;
   }
 }
