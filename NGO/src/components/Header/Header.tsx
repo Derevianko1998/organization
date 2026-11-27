@@ -44,6 +44,11 @@ const Header = () => {
               </NavLink>
             </li>
             <li>
+              <NavLink to="/requests" onClick={closeMenu} className={({ isActive }) => (isActive ? 'active-link' : '')}>
+                Запити
+              </NavLink>
+            </li>
+            <li>
               <NavLink to="/about" onClick={closeMenu} className={({ isActive }) => (isActive ? 'active-link' : '')}>
                 Про нас
               </NavLink>
