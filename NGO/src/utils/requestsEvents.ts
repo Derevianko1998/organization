@@ -1,12 +1,24 @@
-import { initialRequests, type SupportRequest } from '../data/initialRequests';
+import type { SupportRequest } from '../data/initialRequests';
 import { removePlaceholder, renderRequests } from './requestsDom';
+import {
+  addItem,
+  deleteItem,
+  getAllItems,
+  initRequestsStorage,
+  loadFiltersFromLocalStorage,
+  saveFiltersToLocalStorage,
+  saveToLocalStorage,
+  updateItem,
+} from './requestsStorage';
 
 const MAX_DESC_LENGTH = 250;
 const PHONE_REGEX = /^(\+?380|0)\d{9}$/;
 
-// Ініціалізація форми, валідації, фільтрів та делегування подій для дошки запитів
+// Ініціалізація форми, локального сховища (localStorage + IndexedDB), валідації та подій
 export function setupRequestsInteractions(root: HTMLElement): () => void {
-  const requestsData: SupportRequest[] = initialRequests.map((item) => ({ ...item }));
+  let requestsData: SupportRequest[] = [];
+  let useLocalStorageFallback = false;
+  let isDisposed = false;
 
   const toggleFormBtn = root.querySelector<HTMLButtonElement>('#toggle-form-btn');
   const formPanel = root.querySelector<HTMLElement>('#request-form-panel');
@@ -20,12 +32,22 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
   const descTextarea = root.querySelector<HTMLTextAreaElement>('#req-desc');
   const descCounter = root.querySelector<HTMLElement>('#desc-counter');
   const formFeedback = root.querySelector<HTMLElement>('#form-feedback');
+  const storageNotice = root.querySelector<HTMLElement>('#storage-notice');
 
   const filterCategory = root.querySelector<HTMLSelectElement>('#filter-category');
   const filterOpenOnly = root.querySelector<HTMLInputElement>('#filter-open-only');
   const listContainer = root.querySelector<HTMLElement>('#requests-list');
 
-  removePlaceholder(root);
+  // Відновлюємо збережені фільтри з localStorage
+  const savedFilters = loadFiltersFromLocalStorage();
+  if (filterCategory) filterCategory.value = savedFilters.category;
+  if (filterOpenOnly) filterOpenOnly.checked = savedFilters.onlyOpen;
+
+  const setStorageMessage = (message: string, isWarning = false) => {
+    if (!storageNotice) return;
+    storageNotice.textContent = message;
+    storageNotice.classList.toggle('is-warning', isWarning);
+  };
 
   const getFilteredRequests = (): SupportRequest[] => {
     const selectedCategory = filterCategory?.value || 'all';
@@ -39,7 +61,16 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
   };
 
   const refreshView = () => {
+    if (isDisposed) return;
     renderRequests(getFilteredRequests(), root);
+  };
+
+  const handleFilterChange = () => {
+    saveFiltersToLocalStorage({
+      category: filterCategory?.value || 'all',
+      onlyOpen: filterOpenOnly?.checked ?? false,
+    });
+    refreshView();
   };
 
   const updateCharCounter = () => {
@@ -49,7 +80,6 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
     descCounter.classList.toggle('near-limit', remaining <= 30);
   };
 
-  // Валідація заголовка (не менше 5 змістовних символів, не лише цифри)
   const validateTitle = () => {
     if (!titleInput) return;
     const val = titleInput.value.trim();
@@ -62,7 +92,6 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
     }
   };
 
-  // Валідація чисельного поля кількості волонтерів (діапазон 1..50)
   const validateVolunteers = () => {
     if (!volunteersInput) return;
     const raw = volunteersInput.value;
@@ -74,7 +103,6 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
     }
   };
 
-  // Валідація формату українського номера телефону (якщо поле заповнене)
   const validatePhone = () => {
     if (!phoneInput) return;
     const val = phoneInput.value.trim();
@@ -103,8 +131,8 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
     toggleFormBtn.textContent = isHidden ? '+ Додати новий запит' : 'Сховати форму';
   };
 
-  // Обробка сабміту форми без перезавантаження сторінки
-  const handleFormSubmit = (event: SubmitEvent) => {
+  // Сабміт форми зі збереженням запису в IndexedDB (та синхронізацією резервної копії в localStorage)
+  const handleFormSubmit = async (event: SubmitEvent) => {
     event.preventDefault();
     if (!form || !titleInput || !categorySelect || !volunteersInput || !descTextarea) return;
 
@@ -134,33 +162,79 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
       date: new Date().toLocaleDateString('uk-UA'),
     };
 
-    requestsData.unshift(newRequest);
-    refreshView();
+    try {
+      if (useLocalStorageFallback) {
+        requestsData.unshift(newRequest);
+        saveToLocalStorage(requestsData);
+      } else {
+        await addItem(newRequest);
+        requestsData = await getAllItems();
+        saveToLocalStorage(requestsData);
+      }
 
-    form.reset();
-    if (volunteersInput) volunteersInput.value = '1';
-    updateCharCounter();
+      refreshView();
+      form.reset();
+      if (volunteersInput) volunteersInput.value = '1';
+      updateCharCounter();
 
-    if (formFeedback) {
-      formFeedback.textContent = 'Запит додано до списку.';
-      formFeedback.className = 'request-form__feedback is-success';
+      if (formFeedback) {
+        formFeedback.textContent = 'Запит збережено.';
+        formFeedback.className = 'request-form__feedback is-success';
+      }
+    } catch (error) {
+      console.error('Помилка збереження запиту:', error);
+      if (formFeedback) {
+        formFeedback.textContent = 'Не вдалося зберегти запит у локальній базі браузера.';
+        formFeedback.className = 'request-form__feedback is-error';
+      }
     }
   };
 
-  // Делегування кліків на спільний контейнер карток
-  const handleListClick = (event: MouseEvent) => {
+  // Делегування кліків на картках (оновлення статусу через put або видалення через delete)
+  const handleListClick = async (event: MouseEvent) => {
     const target = event.target as HTMLElement | null;
-    const actionBtn = target?.closest<HTMLButtonElement>('[data-action="toggle-status"]');
+    const actionBtn = target?.closest<HTMLButtonElement>('[data-action]');
     if (!actionBtn) return;
 
     const card = actionBtn.closest<HTMLElement>('.request-card');
     const id = Number(card?.dataset.id);
     if (!id) return;
 
-    const targetItem = requestsData.find((item) => item.id === id);
-    if (targetItem) {
-      targetItem.status = targetItem.status === 'open' ? 'done' : 'open';
-      refreshView();
+    const action = actionBtn.dataset.action;
+
+    try {
+      if (action === 'toggle-status') {
+        const targetItem = requestsData.find((item) => item.id === id);
+        if (!targetItem) return;
+
+        const updated: SupportRequest = {
+          ...targetItem,
+          status: targetItem.status === 'open' ? 'done' : 'open',
+        };
+
+        if (useLocalStorageFallback) {
+          requestsData = requestsData.map((item) => (item.id === id ? updated : item));
+          saveToLocalStorage(requestsData);
+        } else {
+          await updateItem(updated);
+          requestsData = await getAllItems();
+          saveToLocalStorage(requestsData);
+        }
+        refreshView();
+      } else if (action === 'delete-request') {
+        if (useLocalStorageFallback) {
+          requestsData = requestsData.filter((item) => item.id !== id);
+          saveToLocalStorage(requestsData);
+        } else {
+          await deleteItem(id);
+          requestsData = await getAllItems();
+          saveToLocalStorage(requestsData);
+        }
+        refreshView();
+      }
+    } catch (error) {
+      console.error('Помилка оновлення запису в сховищі:', error);
+      setStorageMessage('Не вдалося оновити дані в IndexedDB.', true);
     }
   };
 
@@ -170,23 +244,47 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
   phoneInput?.addEventListener('input', validatePhone);
   descTextarea?.addEventListener('input', handleDescInput);
   form?.addEventListener('submit', handleFormSubmit);
-  filterCategory?.addEventListener('change', refreshView);
-  filterOpenOnly?.addEventListener('change', refreshView);
+  filterCategory?.addEventListener('change', handleFilterChange);
+  filterOpenOnly?.addEventListener('change', handleFilterChange);
   listContainer?.addEventListener('click', handleListClick);
 
   updateCharCounter();
-  refreshView();
 
-  // Знімаємо обробники при розмонтуванні сторінки
+  // Асинхронне завантаження даних із IndexedDB при відкритті сторінки
+  void (async () => {
+    const result = await initRequestsStorage();
+    if (isDisposed) return;
+
+    requestsData = result.items;
+    useLocalStorageFallback = result.usingFallback;
+    removePlaceholder(root);
+
+    if (result.usingFallback) {
+      setStorageMessage(
+        'IndexedDB недоступна у цьому режимі перегляду - дані зберігаються у localStorage.',
+        true
+      );
+    } else if (result.migratedCount > 0) {
+      setStorageMessage(
+        `Дані перенесено з localStorage у IndexedDB (записів: ${result.migratedCount}).`
+      );
+    } else {
+      setStorageMessage('');
+    }
+
+    refreshView();
+  })();
+
   return () => {
+    isDisposed = true;
     toggleFormBtn?.removeEventListener('click', handleToggleForm);
     titleInput?.removeEventListener('input', validateTitle);
     volunteersInput?.removeEventListener('input', validateVolunteers);
     phoneInput?.removeEventListener('input', validatePhone);
     descTextarea?.removeEventListener('input', handleDescInput);
     form?.removeEventListener('submit', handleFormSubmit);
-    filterCategory?.removeEventListener('change', refreshView);
-    filterOpenOnly?.removeEventListener('change', refreshView);
+    filterCategory?.removeEventListener('change', handleFilterChange);
+    filterOpenOnly?.removeEventListener('change', handleFilterChange);
     listContainer?.removeEventListener('click', handleListClick);
   };
 }

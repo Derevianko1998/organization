@@ -80,13 +80,24 @@ export function renderRequests(
       dateEl.classList.add('request-card__date');
       dateEl.textContent = `Додано: ${item.date}`;
 
+      const actionsGroup = document.createElement('div');
+      actionsGroup.classList.add('request-card__actions');
+
       const toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.classList.add('request-card__status-btn');
       toggleBtn.dataset.action = 'toggle-status';
-      toggleBtn.textContent = item.status === 'done' ? 'Повернути в роботу' : 'Позначити виконаним';
+      toggleBtn.textContent = item.status === 'done' ? 'Повернути в роботу' : 'Виконано';
 
-      footer.append(dateEl, toggleBtn);
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.classList.add('request-card__delete-btn');
+      deleteBtn.dataset.action = 'delete-request';
+      deleteBtn.setAttribute('aria-label', 'Видалити запит');
+      deleteBtn.textContent = 'Видалити';
+
+      actionsGroup.append(toggleBtn, deleteBtn);
+      footer.append(dateEl, actionsGroup);
       card.append(topRow, title, desc, meta, footer);
       listContainer.append(card);
     });

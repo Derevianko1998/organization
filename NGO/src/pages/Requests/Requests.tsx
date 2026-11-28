@@ -116,6 +116,8 @@ const Requests = () => {
             </form>
           </div>
 
+          <p id="storage-notice" className="requests-storage-notice" aria-live="polite"></p>
+
           <div className="requests-toolbar">
             <div className="requests-summary" id="requests-summary">
               <p id="requests-count" className="requests-summary__item">
