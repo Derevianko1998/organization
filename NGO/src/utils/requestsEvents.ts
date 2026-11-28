@@ -1,4 +1,5 @@
 import type { SupportRequest } from '../data/initialRequests';
+import { createRequestsChart, updateCompletionProgress } from './requestsChart';
 import { removePlaceholder, renderRequests } from './requestsDom';
 import {
   addItem,
@@ -38,6 +39,12 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
   const filterOpenOnly = root.querySelector<HTMLInputElement>('#filter-open-only');
   const listContainer = root.querySelector<HTMLElement>('#requests-list');
 
+  const chartCanvas = root.querySelector<HTMLCanvasElement>('#requests-chart');
+  const chartHoverInfo = root.querySelector<HTMLElement>('#chart-hover-info');
+  const toggleChartAnimBtn = root.querySelector<HTMLButtonElement>('#toggle-chart-anim');
+
+  const chartController = chartCanvas ? createRequestsChart(chartCanvas, chartHoverInfo) : null;
+
   // Відновлюємо збережені фільтри з localStorage
   const savedFilters = loadFiltersFromLocalStorage();
   if (filterCategory) filterCategory.value = savedFilters.category;
@@ -63,6 +70,15 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
   const refreshView = () => {
     if (isDisposed) return;
     renderRequests(getFilteredRequests(), root);
+    updateCompletionProgress(requestsData, root);
+    chartController?.updateData(requestsData);
+  };
+
+  const handleToggleChartAnim = () => {
+    if (!chartController || !toggleChartAnimBtn) return;
+    const active = chartController.toggleAnimation();
+    toggleChartAnimBtn.textContent = active ? 'Призупинити анімацію' : 'Відновити анімацію';
+    root.classList.toggle('animations-paused', !active);
   };
 
   const handleFilterChange = () => {
@@ -239,6 +255,7 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
   };
 
   toggleFormBtn?.addEventListener('click', handleToggleForm);
+  toggleChartAnimBtn?.addEventListener('click', handleToggleChartAnim);
   titleInput?.addEventListener('input', validateTitle);
   volunteersInput?.addEventListener('input', validateVolunteers);
   phoneInput?.addEventListener('input', validatePhone);
@@ -277,7 +294,9 @@ export function setupRequestsInteractions(root: HTMLElement): () => void {
 
   return () => {
     isDisposed = true;
+    chartController?.destroy();
     toggleFormBtn?.removeEventListener('click', handleToggleForm);
+    toggleChartAnimBtn?.removeEventListener('click', handleToggleChartAnim);
     titleInput?.removeEventListener('input', validateTitle);
     volunteersInput?.removeEventListener('input', validateVolunteers);
     phoneInput?.removeEventListener('input', validatePhone);

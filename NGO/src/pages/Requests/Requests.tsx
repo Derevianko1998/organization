@@ -118,6 +118,32 @@ const Requests = () => {
 
           <p id="storage-notice" className="requests-storage-notice" aria-live="polite"></p>
 
+          <div className="requests-analytics">
+            <div className="requests-analytics__header">
+              <div>
+                <h2 className="requests-analytics__title">Статистика обробки запитів</h2>
+                <p id="completion-progress-label" className="requests-analytics__progress-text">
+                  Виконано запитів: 0 з 0 (0%)
+                </p>
+              </div>
+              <button type="button" id="toggle-chart-anim" className="btn-chart-control">
+                Призупинити анімацію
+              </button>
+            </div>
+
+            <div className="requests-progress" aria-hidden="true">
+              <div id="completion-progress-fill" className="requests-progress__fill"></div>
+            </div>
+
+            <div className="requests-chart-wrap">
+              <canvas id="requests-chart" width={760} height={225}></canvas>
+            </div>
+
+            <p id="chart-hover-info" className="requests-analytics__hint">
+              Наведіть курсор на стовпчик діаграми, щоб переглянути деталі напрямку.
+            </p>
+          </div>
+
           <div className="requests-toolbar">
             <div className="requests-summary" id="requests-summary">
               <p id="requests-count" className="requests-summary__item">

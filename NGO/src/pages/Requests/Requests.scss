@@ -1,7 +1,23 @@
 @use '../../styles/variables' as *;
 
+@keyframes urgentBadgePulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
 .requests-page {
   padding: 50px 0 90px;
+
+  &.animations-paused {
+    .badge-urgent {
+      animation-play-state: paused;
+    }
+  }
 
   &__header {
     display: flex;
@@ -196,6 +212,91 @@
   }
 }
 
+.requests-analytics {
+  background-color: $color-white;
+  border: 1px solid $color-card-border;
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin-bottom: 26px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  &__title {
+    margin: 0 0 4px;
+    font-size: 1.25rem;
+    color: $color-accent;
+  }
+
+  &__progress-text {
+    margin: 0;
+    font-size: 0.92rem;
+    color: #475569;
+    font-weight: 500;
+  }
+
+  &__hint {
+    margin: 10px 0 0;
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+}
+
+.btn-chart-control {
+  padding: 7px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: $color-accent;
+  background-color: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+
+  &:hover {
+    background-color: #e2e8f0;
+    border-color: #94a3b8;
+  }
+}
+
+.requests-progress {
+  width: 100%;
+  height: 10px;
+  background-color: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 18px;
+
+  &__fill {
+    width: 0%;
+    height: 100%;
+    background-color: $color-primary;
+    border-radius: 999px;
+    transition: width 0.45s ease;
+  }
+}
+
+.requests-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    height: auto;
+    margin: 0 auto;
+    cursor: crosshair;
+  }
+}
+
 .requests-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -350,6 +451,7 @@
     &.badge-urgent {
       background-color: #fee2e2;
       color: #b91c1c;
+      animation: urgentBadgePulse 1.8s ease-in-out infinite;
     }
 
     &.badge-open {
